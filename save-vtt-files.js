@@ -62,6 +62,8 @@ async function getTranscript(options) {
   }
 
   var response = null;
+  var begun = Date.now();
+  var pageDataVisible = true;
   while (Date.now() < deadline) {
     var player = document.querySelector('#movie_player');
     var candidate = player && player.getPlayerResponse && player.getPlayerResponse();
@@ -73,6 +75,13 @@ async function getTranscript(options) {
         break;
       }
     }
+    // Some remote browsers hide the page's own variables from scripts. The
+    // transcript panel is still readable there.
+    if (!candidate && Date.now() - begun > 5000 && document.querySelector('ytd-watch-metadata')) {
+      pageDataVisible = false;
+      response = { playabilityStatus: { status: 'OK' } };
+      break;
+    }
     await sleep(250);
   }
   if (!response) return fail('NO_PLAYER', 'The YouTube player did not load');
@@ -83,7 +92,7 @@ async function getTranscript(options) {
   }
   var renderer = response.captions && response.captions.playerCaptionsTracklistRenderer;
   var tracks = (renderer && renderer.captionTracks) || [];
-  if (!tracks.length) return fail('NO_CAPTIONS', 'This video has no captions');
+  if (pageDataVisible && !tracks.length) return fail('NO_CAPTIONS', 'This video has no captions');
 
   var rows = [];
   var previousCount = -1;
@@ -110,7 +119,7 @@ async function getTranscript(options) {
   return {
     ok: true,
     id: details.videoId || urlId,
-    title: details.title || document.title,
+    title: details.title || document.title.replace(/ - YouTube$/, ''),
     channel: details.author || '',
     duration: Number(details.lengthSeconds) || null,
     uploadDate: (micro.publishDate || micro.uploadDate || '').slice(0, 10),
