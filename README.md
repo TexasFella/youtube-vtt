@@ -18,77 +18,31 @@ YouTube videos don't use a standard closed caption format so this script parses 
 
 ## How to use
 
-### Simple usage (visiting page in browser)
+### Command line
 
-1. Open a YouTube video with closed captions in a web browser
-2. Open the JavaScript console (in Chrome this is Ctrl+Shift+J/Cmd+Option+J/).
-3. Paste the contents of `save-vtt-files.js` and hit Enter.
-4. Run the command to export and save a .vtt file for each caption track:
-
-    a. To export with default settings, just run:
-    ```js
-    saveVttFiles();
-    ```
-    b. By default we're making only one caption display at a time, but YouTube saves the captions in overlapping (two-at-a-time) fashion, which makes sense for the way YouTube shows captions. If you'd like to preserve the overlapping durations, you can run this instead:
-    ```js
-    AVOID_CONCURRENT_CAPTIONS = false;
-    saveVttFiles();
-    ```
-    c. If you'd like your captions to be auto-translated into a different language by YouTube, you can specify the language code as an option:
-    ```js
-    saveVttFiles({ translationLanguageCode: 'zh-Hans' });
-    ```
-5. For each caption track, a file will be saved called `[Video Title]-[Language Code].vtt`.
-
-### Command line usage
-
-Alternatively, you can use a CLI which allows you to trigger downloads in a more automated fashion.
-
-#### Installation
+Requires Node.js 22.12 or later and an installed Chrome, Chromium or Edge. The browser runs in the background with no window.
 
 ```console
-npm install -g youtube-vtt
+npm install -g github:TexasFella/youtube-vtt#fix-transcript-capture
+youtube-vtt "https://www.youtube.com/watch?v=XXXXXXXXXXX"
 ```
 
-You also must have the Google Chrome browser (not Chromium) installed on your system or the commands below will fail.
+The `.vtt` file is saved in a `downloads` directory under the current path.
 
-#### Examples
+| Option | Effect |
+| --- | --- |
+| `--json` | Prints the title, channel, dates, caption tracks and transcript rows as JSON and saves no file |
+| `--wait 60000` | Sets the longest wait for the transcript in milliseconds (default 30000) |
+| `--chrome <path>` | Uses a specific browser executable (`CHROME_PATH` also works) |
+| `--debug` | Shows the browser window and leaves it open |
 
-Download captions for a video (vtt files go into a `downloads` directory under the current working path):
+### Browser console
 
-```console
-youtube-vtt https://www.youtube.com/watch?v=XXXXXXXXXXX
-```
+Open a YouTube video, paste the contents of `save-vtt-files.js` into the JavaScript console, then run `saveVttFiles();`.
 
-Translate downloaded captions to Simplified Chinese:
+## How it works
 
-```console
-youtube-vtt https://www.youtube.com/watch?v=XXXXXXXXXXX --translation zh-Hans
-```
-
-Allow concurrent timespans for captions (disabled by default):
-
-```console
-youtube-vtt https://www.youtube.com/watch?v=XXXXXXXXXXX --concurrent
-```
-
-Wait only one second for downloads to complete (default wait time is 5 seconds):
-
-```console
-youtube-vtt https://www.youtube.com/watch?v=XXXXXXXXXXX --wait 1000
-```
-
-Wait 15 seconds for downloads to complete (if you have a slow connection):
-
-```console
-youtube-vtt https://www.youtube.com/watch?v=XXXXXXXXXXX --wait 15000
-```
-
-Run in debug mode. The browser will open a window rather than running in the background, and it will wait for you to close it manually, allowing you to interact with the browser and inspect the page.
-
-```console
-youtube-vtt https://www.youtube.com/watch?v=XXXXXXXXXXX --debug
-```
+YouTube's caption links return empty files as of December 2026. This fork opens the transcript panel on the video page and reads its rows. Timestamps are whole seconds, and the panel shows one language, chosen by YouTube. The `--translation` and `--concurrent` options depended on the old links and have been removed.
 
 ## FAQ
 

@@ -1,6 +1,6 @@
 {
   "name": "youtube-vtt",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Extract and save WebVTT (.vtt) closed caption files from YouTube videos",
   "bin": "./bin/youtube-vtt.js",
   "scripts": {
@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/benwiley4000/youtube-vtt.git"
+    "url": "git+https://github.com/TexasFella/youtube-vtt.git"
   },
   "keywords": [
     "youtube",
@@ -25,11 +25,10 @@
   },
   "homepage": "https://github.com/benwiley4000/youtube-vtt#readme",
   "dependencies": {
-    "chrome-finder": "^1.0.7",
-    "minimist": "^1.2.5",
-    "puppeteer": "^5.3.1",
-    "puppeteer-core": "^2.1.0",
-    "puppeteer-extra": "^3.1.15",
-    "puppeteer-extra-plugin-adblocker": "^2.11.6"
+    "minimist": "^1.2.8",
+    "puppeteer-core": "^26.3.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }
